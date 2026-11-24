@@ -108,6 +108,11 @@
                                             <i class="ri ri-file-chart-line me-2"></i> Exportación Avanzada
                                         </button>
                                     </li>
+                                    <li>
+                                        <button class="dropdown-item" wire:click="exportPdf">
+                                            <i class="ri ri-file-pdf-line me-2"></i> PDF agrupado con montos
+                                        </button>
+                                    </li>
                                 </ul>
                             </div>
                             @endcan
@@ -177,7 +182,7 @@
                             <select class="form-select" wire:model.live="schoolPeriodId">
                                 <option value="">Todos</option>
                                 @foreach($schoolPeriods as $period)
-                                    <option value="{{ $period->id }}">{{ $period->nombre }}</option>
+                                    <option value="{{ $period->id }}">{{ $period->name }}</option>
                                 @endforeach
                             </select>
                         </div>

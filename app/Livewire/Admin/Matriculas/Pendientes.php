@@ -58,6 +58,16 @@ class Pendientes extends Component
 
         $matricula = Matricula::find($matriculaId);
         if ($matricula) {
+            if ($matricula->estado !== 'activo'
+                && Matricula::hasDuplicateStudentEnrollment(
+                    $matricula->estudiante,
+                    (int) $matricula->periodo_id,
+                    $matricula->id
+                )) {
+                session()->flash('error', 'No se puede activar la matrícula: el estudiante ya tiene una matrícula en este período escolar.');
+                return;
+            }
+
             $matricula->estado = $matricula->estado === 'activo' ? 'inactivo' : 'activo';
             $matricula->save();
         }

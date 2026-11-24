@@ -9,6 +9,8 @@ class LatePaymentRule extends Model
 {
     use Multitenantable;
 
+    public const FIXED_LATE_FEE = 7.00;
+
     protected $fillable = [
         'nombre',
         'tipo',
@@ -30,11 +32,7 @@ class LatePaymentRule extends Model
             return 0;
         }
 
-        return match($this->tipo) {
-            'porcentaje' => $montoOriginal * ($this->valor / 100),
-            'monto_fijo' => $this->valor,
-            default => 0
-        };
+        return self::FIXED_LATE_FEE;
     }
 
     public static function getActiveRule()

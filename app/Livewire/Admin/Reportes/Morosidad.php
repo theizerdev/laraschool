@@ -161,8 +161,7 @@ class Morosidad extends Component
 
         // FILTRAR SOLO CUOTAS CON MOROSIDAD (no pagadas completamente)
         $cuotas = $cuotas->filter(function ($cuota) {
-            $montoPagado = $cuota->monto_pagado ?? 0;
-            return $montoPagado < $cuota->monto; // Solo incluir si no está completamente pagada
+            return $cuota->monto_con_recargo > 0.01;
         });
 
         $this->detalleDeuda = $cuotas;
@@ -218,7 +217,8 @@ class Morosidad extends Component
 
         try {
             // Preparar datos para el correo
-            $pendingAmount = ($this->estudianteSeleccionado->costo ?? 0) - $this->estudianteSeleccionado->pagos->sum('total');
+            $pendingAmount = $this->estudianteSeleccionado->cronogramaPagos
+                ->sum('monto_con_recargo');
 
             // Enviar correo real
             Mail::to($correoDestino)->send(new DebtNotification($estudiante, $this->detalleDeuda, $pendingAmount));
@@ -374,15 +374,16 @@ class Morosidad extends Component
             $fechaVencimiento = \Carbon\Carbon::parse($cuota->fecha_vencimiento)->format('d/m/Y');
             $montoCuota = '$' . number_format($cuota->monto, 2, ',', '.');
             $montoPagado = $cuota->monto_pagado ?? 0;
+            $recargo = $cuota->recargo_morosidad;
+            $montoRestante = '$' . number_format($cuota->saldo_pendiente + $recargo, 2, ',', '.');
 
             // Si hay abono parcial, mostrarlo
             if ($montoPagado > 0) {
                 $montoAbonado = '$' . number_format($montoPagado, 2, ',', '.');
-                $montoRestante = '$' . number_format($cuota->monto - $montoPagado, 2, ',', '.');
                 $mensaje .= "• {$cuota->descripcion} (Vence: {$fechaVencimiento})\n";
-                $mensaje .= "   Monto: {$montoCuota} | Abonado: {$montoAbonado} | Restante: {$montoRestante}\n";
+                $mensaje .= "   Monto: {$montoCuota} | Abonado: {$montoAbonado} | Mora: $" . number_format($recargo, 2, ',', '.') . " | Restante: {$montoRestante}\n";
             } else {
-                $mensaje .= "• {$cuota->descripcion}: {$montoCuota} (Vence: {$fechaVencimiento})\n";
+                $mensaje .= "• {$cuota->descripcion}: {$montoCuota} | Mora: $" . number_format($recargo, 2, ',', '.') . " | Total pendiente: {$montoRestante} (Vence: {$fechaVencimiento})\n";
             }
         }
 
@@ -431,9 +432,9 @@ class Morosidad extends Component
     {
         try {
             // Calcular totales
-            $costoTotal = $this->detalleDeuda->sum('monto');
-            $totalPagado = $this->detalleDeuda->sum('monto_pagado');
-            $saldoPendiente = $costoTotal - $totalPagado;
+            $costoTotal = $this->detalleDeuda->sum('monto') + $this->detalleDeuda->sum('recargo_aplicado');
+            $totalPagado = $this->detalleDeuda->sum('monto_pagado') + $this->detalleDeuda->sum('recargo_pagado');
+            $saldoPendiente = $this->detalleDeuda->sum('saldo_pendiente') + $this->detalleDeuda->sum('recargo_morosidad');
 
             // Obtener tasa de cambio actual (si existe)
             $tasaCambio = \App\Models\ExchangeRate::getLatestRate('USD') ?? 565; // Valor por defecto si no hay tasa activa

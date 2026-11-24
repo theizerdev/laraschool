@@ -42,13 +42,13 @@ class MorosidadCalculationService
 
             // Filtrar cuotas pendientes de pago
             $cuotasPendientes = $cuotasRango->filter(function ($cuota) {
-                return $cuota->saldo_pendiente > 0.01;
+                return $cuota->monto_con_recargo > 0.01;
             });
 
             // Calcular valores para el rango de fechas
-            $costoRango = $cuotasRango->sum('monto');
-            $pagadoRango = $cuotasRango->sum('monto_pagado');
-            $saldoPendienteRango = $cuotasRango->sum('saldo_pendiente');
+            $costoRango = $cuotasRango->sum('monto') + $cuotasRango->sum('recargo_aplicado');
+            $pagadoRango = $cuotasRango->sum('monto_pagado') + $cuotasRango->sum('recargo_pagado');
+            $saldoPendienteRango = $cuotasRango->sum('saldo_pendiente') + $cuotasRango->sum('recargo_morosidad');
             $cantidadCuotas = $cuotasRango->count(); // Total de cuotas en el rango
             $cantidadCuotasPendientes = $cuotasPendientes->count(); // Cuotas pendientes de pago
 
@@ -85,7 +85,7 @@ class MorosidadCalculationService
      */
     private function calculateEstado(Collection $cuotasRango, Carbon $fechaCorte)
     {
-        $saldoPendienteRango = $cuotasRango->sum('saldo_pendiente');
+        $saldoPendienteRango = $cuotasRango->sum('monto_con_recargo');
 
         if ($saldoPendienteRango <= 0.01) {
             return 'Al día';
@@ -93,7 +93,7 @@ class MorosidadCalculationService
 
         // Verificar si hay cuotas vencidas
         $cuotasVencidas = $cuotasRango->filter(function ($cuota) use ($fechaCorte) {
-            return $cuota->fecha_vencimiento->lt($fechaCorte) && $cuota->saldo_pendiente > 0.01;
+            return $cuota->fecha_vencimiento->lt($fechaCorte) && $cuota->monto_con_recargo > 0.01;
         });
 
         return $cuotasVencidas->count() > 0 ? 'Moroso' : 'Pendiente';
@@ -107,8 +107,8 @@ class MorosidadCalculationService
         $montoVencido = 0;
 
         foreach ($cuotasRango as $cuota) {
-            if ($cuota->fecha_vencimiento->lt($fechaCorte) && $cuota->saldo_pendiente > 0.01) {
-                $montoVencido += $cuota->saldo_pendiente;
+            if ($cuota->fecha_vencimiento->lt($fechaCorte) && $cuota->monto_con_recargo > 0.01) {
+                $montoVencido += $cuota->monto_con_recargo;
             }
         }
 

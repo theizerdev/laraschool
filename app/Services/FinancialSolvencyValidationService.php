@@ -63,6 +63,20 @@ class FinancialSolvencyValidationService
             ->orderBy('ps.numero_cuota')
             ->get();
 
+        $recargosPagados = collect();
+        if ($pendingSchedules->isNotEmpty()) {
+            $recargosPagados = DB::table('pago_detalles as pd')
+                ->join('pagos as p', 'p.id', '=', 'pd.pago_id')
+                ->join('conceptos_pago as cp', 'cp.id', '=', 'pd.concepto_pago_id')
+                ->whereIn('pd.payment_schedule_id', $pendingSchedules->pluck('id'))
+                ->where('p.estado', 'aprobado')
+                ->whereNull('p.deleted_at')
+                ->where('cp.nombre', 'Recargo por Mora')
+                ->groupBy('pd.payment_schedule_id')
+                ->selectRaw('pd.payment_schedule_id, SUM(pd.subtotal) as total_pagado')
+                ->pluck('total_pagado', 'payment_schedule_id');
+        }
+
         $studentMatriculaIds = DB::table('matriculas')
             ->where('estudiante_id', $studentId)
             ->pluck('id');
@@ -118,14 +132,14 @@ class FinancialSolvencyValidationService
 
             $recargo = 0.0;
             $fechaVenc = $schedule->fecha_vencimiento ? Carbon::parse($schedule->fecha_vencimiento) : null;
-            if ($fechaVenc && $fechaVenc->lt(now()) && $lateRule) {
+            if ($fechaVenc && $fechaVenc->lt(now())) {
                 $diasVencido = $fechaVenc->diffInDays(now());
-                if ($diasVencido > (int) $lateRule->dias_gracia) {
-                    $recargo = match ($lateRule->tipo) {
-                        'porcentaje' => $saldo * ((float) $lateRule->valor / 100),
-                        'monto_fijo' => (float) $lateRule->valor,
-                        default => 0.0,
-                    };
+                $diasGracia = (int) ($lateRule?->dias_gracia ?? 0);
+                if ($diasVencido > $diasGracia) {
+                    $recargo = max(
+                        0,
+                        LatePaymentRule::FIXED_LATE_FEE - (float) ($recargosPagados[$schedule->id] ?? 0)
+                    );
                 }
             }
 

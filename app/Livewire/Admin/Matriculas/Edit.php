@@ -337,6 +337,19 @@ class Edit extends Component
 
         $this->validate();
 
+        $student = Student::findOrFail($this->student_id);
+        $changedEnrollmentIdentity = (int) $this->student_id !== (int) $this->matricula->estudiante_id
+            || (int) $this->periodo_id !== (int) $this->matricula->periodo_id;
+
+        if ($changedEnrollmentIdentity && Matricula::hasDuplicateStudentEnrollment(
+            $student,
+            (int) $this->periodo_id,
+            (int) $this->matricula->id
+        )) {
+            $this->addError('student_id', 'El estudiante ya tiene una matrícula en este período escolar.');
+            return;
+        }
+
         try {
              $matricula = Matricula::find($this->matricula->id);
              $matricula->update([

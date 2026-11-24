@@ -12,15 +12,11 @@ class Index extends Component
 
 
     public $nombre;
-    public $tipo = 'porcentaje';
-    public $valor;
     public $dias_gracia = 0;
     public $editingId = null;
 
     protected $rules = [
         'nombre' => 'required|string|max:255',
-        'tipo' => 'required|in:porcentaje,monto_fijo',
-        'valor' => 'required|numeric|min:0',
         'dias_gracia' => 'required|integer|min:0'
     ];
 
@@ -37,8 +33,8 @@ class Index extends Component
             ['id' => $this->editingId],
             [
                 'nombre' => $this->nombre,
-                'tipo' => $this->tipo,
-                'valor' => $this->valor,
+                'tipo' => 'monto_fijo',
+                'valor' => LatePaymentRule::FIXED_LATE_FEE,
                 'dias_gracia' => $this->dias_gracia,
                 'activo' => true,
                 'empresa_id' => auth()->user()->empresa_id,
@@ -46,7 +42,7 @@ class Index extends Component
             ]
         );
 
-        $this->reset(['nombre', 'tipo', 'valor', 'dias_gracia', 'editingId']);
+        $this->reset(['nombre', 'dias_gracia', 'editingId']);
         session()->flash('message', 'Regla de morosidad guardada exitosamente.');
     }
 
@@ -55,8 +51,6 @@ class Index extends Component
         $rule = LatePaymentRule::findOrFail($id);
         $this->editingId = $rule->id;
         $this->nombre = $rule->nombre;
-        $this->tipo = $rule->tipo;
-        $this->valor = $rule->valor;
         $this->dias_gracia = $rule->dias_gracia;
     }
 

@@ -251,6 +251,12 @@ class Create extends Component
 
         $this->validate();
 
+        $student = Student::findOrFail($this->student_id);
+        if (Matricula::hasDuplicateStudentEnrollment($student, (int) $this->periodo_id)) {
+            $this->addError('student_id', 'El estudiante ya tiene una matrícula en este período escolar.');
+            return;
+        }
+
         try {
             $matricula = Matricula::create([
                 'empresa_id' => auth()->user()->empresa_id,

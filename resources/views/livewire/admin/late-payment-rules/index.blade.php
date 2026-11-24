@@ -21,22 +21,8 @@
                             @error('nombre') <div class="text-danger">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Tipo de Recargo</label>
-                            <select class="form-select" wire:model="tipo">
-                                <option value="porcentaje">Porcentaje (%)</option>
-                                <option value="monto_fijo">Monto Fijo ($)</option>
-                            </select>
-                            @error('tipo') <div class="text-danger">{{ $message }}</div> @enderror
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">
-                                Valor {{ $tipo === 'porcentaje' ? '(%)' : '($)' }}
-                            </label>
-                            <input type="number" step="0.01" class="form-control" wire:model="valor" 
-                                   placeholder="{{ $tipo === 'porcentaje' ? 'Ej: 5' : 'Ej: 10.00' }}">
-                            @error('valor') <div class="text-danger">{{ $message }}</div> @enderror
+                        <div class="alert alert-info">
+                            El recargo es fijo: ${{ number_format(\App\Models\LatePaymentRule::FIXED_LATE_FEE, 2) }} por cada cuota vencida.
                         </div>
 
                         <div class="mb-3">
@@ -85,12 +71,12 @@
                                 <tr>
                                     <td>{{ $rule->nombre }}</td>
                                     <td>
-                                        <span class="badge bg-label-{{ $rule->tipo === 'porcentaje' ? 'info' : 'warning' }}">
-                                            {{ $rule->tipo === 'porcentaje' ? 'Porcentaje' : 'Monto Fijo' }}
+                                        <span class="badge bg-label-warning">
+                                            Monto Fijo
                                         </span>
                                     </td>
                                     <td class="fw-medium">
-                                        {{ $rule->tipo === 'porcentaje' ? $rule->valor . '%' : '$' . number_format($rule->valor, 2) }}
+                                        ${{ number_format(\App\Models\LatePaymentRule::FIXED_LATE_FEE, 2) }}
                                     </td>
                                     <td>{{ $rule->dias_gracia }} días</td>
                                     <td>

@@ -75,17 +75,46 @@ class PaymentSchedule extends Model
 
     public function getRecargoMorosidadAttribute()
     {
-        if ($this->estado !== 'pendiente' || $this->fecha_vencimiento >= now()) {
+        return max(0, $this->recargo_aplicado - $this->recargo_pagado);
+    }
+
+    public function getRecargoAplicadoAttribute()
+    {
+        if ($this->recargo_pagado > 0) {
+            return LatePaymentRule::FIXED_LATE_FEE;
+        }
+
+        if (!$this->fecha_vencimiento || $this->saldo_pendiente <= 0.01 || $this->fecha_vencimiento >= now()) {
             return 0;
         }
 
-        $rule = \App\Models\LatePaymentRule::getActiveRule();
-        if (!$rule) {
-            return 0;
-        }
+        $rule = LatePaymentRule::query()
+            ->where('activo', true)
+            ->where('empresa_id', $this->empresa_id)
+            ->where('sucursal_id', $this->sucursal_id)
+            ->first();
 
         $diasVencido = $this->fecha_vencimiento->diffInDays(now());
-        return $rule->calcularRecargo($this->saldo_pendiente, $diasVencido);
+        if ($rule && $diasVencido <= $rule->dias_gracia) {
+            return 0;
+        }
+
+        return LatePaymentRule::FIXED_LATE_FEE;
+    }
+
+    public function getRecargoPagadoAttribute()
+    {
+        if ($this->relationLoaded('pagoDetalles')) {
+            return (float) $this->pagoDetalles
+                ->filter(fn ($detalle) => $detalle->pago?->estado === 'aprobado'
+                    && $detalle->conceptoPago?->nombre === 'Recargo por Mora')
+                ->sum('subtotal');
+        }
+
+        return (float) $this->pagoDetalles()
+            ->whereHas('pago', fn ($query) => $query->where('estado', 'aprobado'))
+            ->whereHas('conceptoPago', fn ($query) => $query->where('nombre', 'Recargo por Mora'))
+            ->sum('subtotal');
     }
 
     public function getMontoConRecargoAttribute()
@@ -108,6 +137,9 @@ class PaymentSchedule extends Model
         $totalPagado = $this->pagoDetalles()
             ->whereHas('pago', function ($query) {
                 $query->where('estado', 'aprobado');
+            })
+            ->whereDoesntHave('conceptoPago', function ($query) {
+                $query->where('nombre', 'Recargo por Mora');
             })
             ->sum('subtotal');
 

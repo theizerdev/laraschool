@@ -75,6 +75,44 @@ class Matricula extends Model
         return $this->belongsTo(SchoolPeriod::class, 'periodo_id');
     }
 
+    public static function hasDuplicateStudentEnrollment(
+        Student $student,
+        int $periodId,
+        ?int $exceptMatriculaId = null
+    ): bool {
+        $query = static::query()
+            ->where('periodo_id', $periodId)
+            ->where('empresa_id', $student->empresa_id)
+            ->where('sucursal_id', $student->sucursal_id)
+            ->when($exceptMatriculaId, fn ($query) => $query->whereKeyNot($exceptMatriculaId));
+
+        return $query->whereHas('estudiante', function ($studentQuery) use ($student) {
+            $documento = trim((string) $student->documento_identidad);
+
+            if ($documento !== '') {
+                $normalizedDocument = preg_replace('/[^a-z0-9]/', '', strtolower($documento));
+
+                $studentQuery->whereRaw(
+                    "LOWER(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(documento_identidad), '.', ''), '-', ''), ' ', ''), '/', '')) = ?",
+                    [$normalizedDocument]
+                );
+
+                return;
+            }
+
+            $fechaNacimiento = $student->getRawOriginal('fecha_nacimiento');
+            if (!$fechaNacimiento) {
+                $studentQuery->whereKey($student->id);
+                return;
+            }
+
+            $studentQuery
+                ->whereRaw('LOWER(TRIM(nombres)) = ?', [strtolower(trim($student->nombres))])
+                ->whereRaw('LOWER(TRIM(apellidos)) = ?', [strtolower(trim($student->apellidos))])
+                ->whereDate('fecha_nacimiento', $fechaNacimiento);
+        })->exists();
+    }
+
     // Alias para la relación schoolPeriod
     public function periodo()
     {
@@ -194,22 +232,9 @@ class Matricula extends Model
             return true; // Sin cronograma = solvente
         }
 
-        // Verificar cada cuota - si tiene saldo pendiente, NO es solvente
+        // Verificar cada cuota incluyendo el recargo de mora pendiente.
         foreach ($paymentSchedules as $schedule) {
-            // Si hay saldo pendiente (no está completamente pagada)
-           if($schedule->saldo_pendiente > 0.01) { // Usar 0.01 para evitar problemas de precisión decimal
-                // Verificar si está vencida
-               if($schedule->estado === 'vencido') {
-                    return false; // Definitivamente no es solvente
-                }
-
-                // Verificar si la fecha de vencimiento ya pasó y no está pagada
-               if($schedule->fecha_vencimiento < now() && !$schedule->esta_pagado) {
-                    return false; // Vencida técnicamente
-                }
-
-                // Si es una cuota futura pero tiene saldo pendiente, tampoco es solvente
-                // porque significa que hay deuda acumulada
+            if ($schedule->monto_con_recargo > 0.01) {
                 return false;
             }
         }
@@ -272,9 +297,9 @@ class Matricula extends Model
      */
    public function getResumenFinancieroAttribute(): array
     {
-        $totalCuotas = $this->paymentSchedules->sum('monto');
-        $totalPagado = $this->paymentSchedules->sum('monto_pagado');
-        $totalPendiente = $totalCuotas - $totalPagado;
+        $totalCuotas = $this->paymentSchedules->sum('monto') + $this->paymentSchedules->sum('recargo_aplicado');
+        $totalPagado = $this->paymentSchedules->sum('monto_pagado') + $this->paymentSchedules->sum('recargo_pagado');
+        $totalPendiente = $this->paymentSchedules->sum('monto_con_recargo');
 
         $cuotasVencidas = $this->paymentSchedules->filter(function($schedule) {
             return $schedule->estado === 'vencido' ||

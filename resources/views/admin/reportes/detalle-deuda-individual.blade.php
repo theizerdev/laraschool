@@ -179,7 +179,8 @@
             <tr>
                 <th>Fecha Vencimiento</th>
                 <th>Concepto</th>
-                <th class="text-right">Monto Total</th>
+                <th class="text-right">Monto Base</th>
+                <th class="text-right">Mora</th>
                 <th class="text-right">Abonado</th>
                 <th class="text-right">Restante</th>
                 <th class="text-center">Estado</th>
@@ -191,14 +192,15 @@
                     <td>{{ \Carbon\Carbon::parse($cuota->fecha_vencimiento)->format('d/m/Y') }}</td>
                     <td>{{ $cuota->descripcion ?? 'Cuota ' . ($cuota->numero_cuota ?? 'N/A') }}</td>
                     <td class="text-right">${{ number_format($cuota->monto, 2, ',', '.') }}</td>
-                    <td class="text-right">${{ number_format($cuota->monto_pagado ?? 0, 2, ',', '.') }}</td>
+                    <td class="text-right">${{ number_format($cuota->recargo_morosidad, 2, ',', '.') }}</td>
+                    <td class="text-right">${{ number_format(($cuota->monto_pagado ?? 0) + $cuota->recargo_pagado, 2, ',', '.') }}</td>
                     <td class="text-right" style="font-weight: bold; color: #dc3545;">
-                        ${{ number_format($cuota->monto - ($cuota->monto_pagado ?? 0), 2, ',', '.') }}
+                        ${{ number_format($cuota->monto_con_recargo, 2, ',', '.') }}
                     </td>
                     <td class="text-center">
-                        @if(($cuota->monto_pagado ?? 0) >= $cuota->monto)
+                        @if($cuota->monto_con_recargo <= 0.01)
                             <span class="badge badge-success">Pagado</span>
-                        @elseif(($cuota->monto_pagado ?? 0) > 0)
+                        @elseif(($cuota->monto_pagado ?? 0) > 0 || $cuota->recargo_pagado > 0)
                             <span class="badge badge-warning">Parcial</span>
                         @else
                             <span class="badge badge-danger">Pendiente</span>

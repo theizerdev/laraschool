@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Students;
 
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Database\Eloquent\Builder;
 use App\Models\Student;
 use App\Models\EducationalLevel;
 use App\Models\Turno;
@@ -15,6 +16,7 @@ use App\Models\PaymentSchedule;
 use App\Traits\Exportable;
 use App\Mail\StudentWelcomeMail;
 use App\Mail\RepresentativeWelcomeMail;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -64,6 +66,10 @@ class Index extends Component
         // Verificar permiso para ver estudiantes
         if (!Auth::user()->can('access students')) {
             abort(403, 'No tienes permiso para acceder a esta sección.');
+        }
+
+        if ($this->schoolPeriodId === '') {
+            $this->schoolPeriodId = $this->currentSchoolPeriodId() ?? '';
         }
     }
 
@@ -115,38 +121,10 @@ class Index extends Component
 
     public function render()
     {
-        $students = Student::query()
-            ->with(['nivelEducativo', 'turno', 'schoolPeriod', 'empresa', 'sucursal'])
-            ->when($this->search, function ($query) {
-                $query->where('nombres', 'like', '%' . $this->search . '%')
-                    ->orWhere('apellidos', 'like', '%' . $this->search . '%')
-                    ->orWhere('codigo', 'like', '%' . $this->search . '%')
-                    ->orWhere('documento_identidad', 'like', '%' . $this->search . '%');
-            })
-            ->when($this->status !== '', function ($query) {
-                $query->where('status', $this->status);
-            })
-            ->when($this->empresa_id, function ($query) {
-                $query->where('empresa_id', $this->empresa_id);
-            })
-            ->when($this->sucursal_id, function ($query) {
-                $query->where('sucursal_id', $this->sucursal_id);
-            })
-            ->when($this->nivelEducativoId, function ($query) {
-                $query->where('nivel_educativo_id', $this->nivelEducativoId);
-            })
-            ->when($this->turnoId, function ($query) {
-                $query->where('turno_id', $this->turnoId);
-            })
-            ->when($this->schoolPeriodId, function ($query) {
-                $query->where('school_periods_id', $this->schoolPeriodId);
-            })
-            ->when($this->grado, function ($query) {
-                $query->where('grado', $this->grado);
-            })
-            ->when($this->seccion, function ($query) {
-                $query->where('seccion', $this->seccion);
-            })
+        $studentQuery = $this->getExportQuery()
+            ->with(['nivelEducativo', 'turno', 'schoolPeriod', 'empresa', 'sucursal']);
+
+        $students = (clone $studentQuery)
             ->orderBy($this->sortBy, $this->sortDirection)
             ->paginate($this->perPage);
 
@@ -154,14 +132,19 @@ class Index extends Component
         $sucursales = Sucursal::forUser()->get();
         $nivelesEducativos = EducationalLevel::query()->get();
         $turnos = Turno::query()->get();
-        $schoolPeriods = SchoolPeriod::query()->get();
-        $grados = Student::query()->select('grado')->distinct()->pluck('grado');
-        $secciones = Student::query()->select('seccion')->distinct()->pluck('seccion');
+        $schoolPeriods = SchoolPeriod::query()
+            ->where('is_active', true)
+            ->orderByDesc('is_current')
+            ->orderByDesc('start_date')
+            ->get();
+        $periodStudentsQuery = $this->applySchoolPeriodFilter(Student::query());
+        $grados = (clone $periodStudentsQuery)->select('grado')->distinct()->pluck('grado');
+        $secciones = (clone $periodStudentsQuery)->select('seccion')->distinct()->pluck('seccion');
 
         // Calcular estadísticas
-        $totalStudents = Student::query()->count();
-        $activeStudents = Student::query()->where('status', 1)->count();
-        $inactiveStudents = Student::query()->where('status', 0)->count();
+        $totalStudents = (clone $periodStudentsQuery)->count();
+        $activeStudents = (clone $periodStudentsQuery)->where('status', 1)->count();
+        $inactiveStudents = (clone $periodStudentsQuery)->where('status', 0)->count();
 
         return $this->renderWithLayout('livewire.admin.students.index', compact(
             'students',
@@ -206,13 +189,33 @@ class Index extends Component
         $this->sucursal_id = '';
         $this->nivelEducativoId = '';
         $this->turnoId = '';
-        $this->schoolPeriodId = '';
+        $this->schoolPeriodId = $this->currentSchoolPeriodId() ?? '';
         $this->grado = '';
         $this->seccion = '';
         $this->sortBy = 'created_at';
         $this->sortDirection = 'desc';
         $this->perPage = 10;
         $this->resetPage();
+    }
+
+    private function currentSchoolPeriodId(): ?int
+    {
+        $user = Auth::user();
+        $query = SchoolPeriod::query()
+            ->where('is_current', true)
+            ->where('is_active', true);
+
+        if ($user->empresa_id) {
+            $query->where('empresa_id', $user->empresa_id);
+        }
+
+        if ($user->sucursal_id) {
+            $query->where('sucursal_id', $user->sucursal_id);
+        }
+
+        $periodId = $query->orderByDesc('start_date')->value('id');
+
+        return $periodId ? (int) $periodId : null;
     }
 
     // Nueva función para exportación avanzada
@@ -229,10 +232,14 @@ class Index extends Component
 
     protected function getExportQuery()
     {
-        return Student::query()
+        $query = Student::query()
             ->with(['nivelEducativo', 'turno', 'schoolPeriod', 'empresa', 'sucursal'])
-            ->when($this->search, fn($q) => $q->where('nombres', 'like', "%{$this->search}%")
-                ->orWhere('apellidos', 'like', "%{$this->search}%"))
+            ->when($this->search, fn($q) => $q->where(function ($query) {
+                $query->where('nombres', 'like', "%{$this->search}%")
+                    ->orWhere('apellidos', 'like', "%{$this->search}%")
+                    ->orWhere('codigo', 'like', "%{$this->search}%")
+                    ->orWhere('documento_identidad', 'like', "%{$this->search}%");
+            }))
             ->when($this->status !== '', fn($q) => $q->where('status', $this->status))
             ->when($this->empresa_id, fn($q) => $q->where('empresa_id', $this->empresa_id))
             ->when($this->sucursal_id, fn($q) => $q->where('sucursal_id', $this->sucursal_id))
@@ -240,6 +247,160 @@ class Index extends Component
             ->when($this->turnoId, fn($q) => $q->where('turno_id', $this->turnoId))
             ->when($this->grado, fn($q) => $q->where('grado', $this->grado))
             ->when($this->seccion, fn($q) => $q->where('seccion', $this->seccion));
+
+        return $this->applySchoolPeriodFilter($query);
+    }
+
+    private function applySchoolPeriodFilter(Builder $query): Builder
+    {
+        if (!$this->schoolPeriodId) {
+            return $query;
+        }
+
+        $periodId = (int) $this->schoolPeriodId;
+
+        return $query->where(function (Builder $periodQuery) use ($periodId) {
+            $periodQuery->where('school_periods_id', $periodId)
+                ->orWhereHas('matriculas', fn (Builder $matriculaQuery) => $matriculaQuery
+                    ->where('periodo_id', $periodId));
+        });
+    }
+
+    public function exportPdf()
+    {
+        if (!Auth::user()->can('export students')) {
+            abort(403, 'No tienes permiso para exportar estudiantes.');
+        }
+
+        $students = $this->getExportQuery()
+            ->orderBy('nombres')
+            ->orderBy('apellidos')
+            ->get();
+
+        $matriculasByStudent = Matricula::query()
+            ->with([
+                'schoolPeriod',
+                'paymentSchedules.pagoDetalles.pago',
+                'paymentSchedules.pagoDetalles.conceptoPago',
+                'pagos',
+            ])
+            ->whereIn('estudiante_id', $students->modelKeys())
+            ->where('estado', 'activo')
+            ->when($this->schoolPeriodId, fn ($query) => $query->where('periodo_id', $this->schoolPeriodId))
+            ->get()
+            ->groupBy('estudiante_id');
+
+        $rows = [];
+
+        foreach ($students as $student) {
+            $studentMatriculas = $matriculasByStudent->get($student->id, collect());
+            $periodIds = $this->schoolPeriodId
+                ? collect([(int) $this->schoolPeriodId])
+                : $studentMatriculas->pluck('periodo_id')
+                    ->push($student->school_periods_id)
+                    ->filter()
+                    ->map(fn ($periodId) => (int) $periodId)
+                    ->unique()
+                    ->values();
+
+            foreach ($periodIds as $periodId) {
+                $periodMatriculas = $studentMatriculas->where('periodo_id', $periodId);
+                $key = $this->studentPeriodIdentityKey($student, (int) $periodId);
+
+                if (!isset($rows[$key])) {
+                    $rows[$key] = [
+                        'student_name' => trim($student->nombres . ' ' . $student->apellidos),
+                        'document' => $student->documento_identidad ?: 'N/A',
+                        'codes' => [],
+                        'student_ids' => [],
+                        'period' => $periodMatriculas->first()?->schoolPeriod?->name
+                            ?? $student->schoolPeriod?->name
+                            ?? 'N/A',
+                        'enrollment_count' => 0,
+                        'total_amount' => 0.0,
+                        'late_fee_applied' => 0.0,
+                        'paid_amount' => 0.0,
+                        'late_fee_pending' => 0.0,
+                        'pending_amount' => 0.0,
+                    ];
+                }
+
+                $rows[$key]['student_ids'][$student->id] = true;
+                if ($student->codigo) {
+                    $rows[$key]['codes'][$student->codigo] = $student->codigo;
+                }
+
+                foreach ($periodMatriculas as $matricula) {
+                    $schedules = $matricula->paymentSchedules;
+                    $principalTotal = $schedules->isNotEmpty()
+                        ? (float) $schedules->sum('monto')
+                        : (float) $matricula->costo;
+                    $principalPaid = $schedules->isNotEmpty()
+                        ? (float) $schedules->sum('monto_pagado')
+                        : (float) $matricula->pagos
+                            ->where('estado', 'aprobado')
+                            ->sum('total');
+                    $lateFeeApplied = (float) $schedules->sum('recargo_aplicado');
+                    $lateFeePaid = (float) $schedules->sum('recargo_pagado');
+                    $lateFeePending = (float) $schedules->sum('recargo_morosidad');
+
+                    $rows[$key]['enrollment_count']++;
+                    $rows[$key]['total_amount'] += $principalTotal;
+                    $rows[$key]['late_fee_applied'] += $lateFeeApplied;
+                    $rows[$key]['paid_amount'] += $principalPaid + $lateFeePaid;
+                    $rows[$key]['late_fee_pending'] += $lateFeePending;
+                    $rows[$key]['pending_amount'] += max(0, $principalTotal - $principalPaid) + $lateFeePending;
+                }
+            }
+        }
+
+        $rows = array_values(array_map(function ($row) {
+            $row['duplicate_count'] = count($row['student_ids']);
+            $row['codes'] = implode(', ', array_values($row['codes']));
+            unset($row['student_ids']);
+
+            return $row;
+        }, $rows));
+
+        $totals = [
+            'students' => count($rows),
+            'enrollments' => array_sum(array_column($rows, 'enrollment_count')),
+            'total_amount' => array_sum(array_column($rows, 'total_amount')),
+            'late_fee_applied' => array_sum(array_column($rows, 'late_fee_applied')),
+            'paid_amount' => array_sum(array_column($rows, 'paid_amount')),
+            'late_fee_pending' => array_sum(array_column($rows, 'late_fee_pending')),
+            'pending_amount' => array_sum(array_column($rows, 'pending_amount')),
+        ];
+
+        $pdf = Pdf::loadView('admin.students.report-pdf', [
+            'rows' => $rows,
+            'totals' => $totals,
+            'periodName' => $this->schoolPeriodId
+                ? SchoolPeriod::find($this->schoolPeriodId)?->name
+                : null,
+        ])->setPaper('letter', 'landscape');
+
+        return $pdf->download('estudiantes_agrupados_' . now()->format('Y-m-d_His') . '.pdf');
+    }
+
+    private function studentPeriodIdentityKey(Student $student, int $periodId): string
+    {
+        $document = preg_replace('/[^a-z0-9]/', '', strtolower(trim((string) $student->documento_identidad)));
+        if ($document !== '') {
+            $identity = 'document:' . $document;
+        } elseif ($student->fecha_nacimiento) {
+            $name = preg_replace('/\s+/', ' ', strtolower(trim($student->nombres . ' ' . $student->apellidos)));
+            $identity = 'name:' . $name . '|birth:' . $student->fecha_nacimiento->format('Y-m-d');
+        } else {
+            $identity = 'student:' . $student->id;
+        }
+
+        return implode('|', [
+            $student->empresa_id,
+            $student->sucursal_id,
+            $periodId,
+            $identity,
+        ]);
     }
 
     protected function getExportHeaders()

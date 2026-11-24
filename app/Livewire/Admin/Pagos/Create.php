@@ -342,7 +342,7 @@ class Create extends Component
 
                 $this->detalles[] = [
                     'concepto_pago_id' => $conceptoRecargo->id,
-                    'payment_schedule_id' => null,
+                    'payment_schedule_id' => $schedule->id,
                     'descripcion' => "Recargo por mora - Cuota #{$schedule->numero_cuota}",
                     'cantidad' => 1,
                     'precio_unitario' => $schedule->recargo_morosidad
