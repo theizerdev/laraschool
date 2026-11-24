@@ -15,7 +15,7 @@ class SyncCompanyToWhatsAppAPI extends Command
     {
         $companyId = $this->argument('company_id');
         
-        // Obtener empresa de vargasCentro
+        // Obtener la empresa a sincronizar
         $empresa = DB::table('empresas')->where('id', $companyId)->first();
         
         if (!$empresa) {
@@ -32,7 +32,7 @@ class SyncCompanyToWhatsAppAPI extends Command
         DB::connection('whatsapp_temp')->table('companies')->updateOrInsert(
             ['id' => $companyId],
             [
-                'name' => $empresa->name ?? 'INSTITUTO VARGAS II',
+                'name' => config('app.name'),
                 'apiKey' => $empresa->api_key,
                 'webhookUrl' => null,
                 'rateLimitPerMinute' => 60,
@@ -42,7 +42,7 @@ class SyncCompanyToWhatsAppAPI extends Command
             ]
         );
 
-        $this->info("✅ Empresa INSTITUTO VARGAS II sincronizada con API de WhatsApp");
+        $this->info('✅ Empresa ' . config('app.name') . ' sincronizada con API de WhatsApp');
         $this->info("🔑 Token: {$empresa->api_key}");
     }
 }

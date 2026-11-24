@@ -14,7 +14,7 @@
                 <i class="icon-base ri ri-building-line text-white fs-4"></i>
               </div>
               <div>
-                <h5 class="text-white mb-0 fw-bold">INSTITUTO VARGAS II</h5>
+                <h5 class="text-white mb-0 fw-bold">{{ config('app.name') }}</h5>
                 <span class="badge bg-primary-subtle text-white border border-white-subtle px-2 py-1 rounded-pill small">
                   <i class="icon-base ri ri-map-pin-2-line me-1"></i>Sede El Paraíso
                 </span>
@@ -76,7 +76,7 @@
             <span class="text-white-50 small">
               <i class="icon-base ri ri-secure-payment-line me-1"></i> Proceso seguro
             </span>
-            <span class="text-white-50 small">U.E. Vargas II • Todos los derechos reservados</span>
+            <span class="text-white-50 small">{{ config('app.name') }} • Todos los derechos reservados</span>
           </div>
         </div>
       </div>
@@ -97,7 +97,7 @@
               </svg>
             </div>
             <div>
-              <span class="d-block fw-bold text-heading fs-5 lh-1">INSTITUTO VARGAS II</span>
+              <span class="d-block fw-bold text-heading fs-5 lh-1">{{ config('app.name') }}</span>
               <span class="text-muted small">Sede El Paraíso • Verificación de Correo</span>
             </div>
           </div>
@@ -210,7 +210,7 @@
           <!-- Copyright -->
           <div class="text-center mt-6">
             <p class="text-muted small mb-0">
-              © {{ date('Y') }} Instituto Vargas II • El Paraíso. Todos los derechos reservados.
+              © {{ date('Y') }} {{ config('app.name') }} • El Paraíso. Todos los derechos reservados.
             </p>
           </div>
 

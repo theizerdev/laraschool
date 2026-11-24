@@ -60,7 +60,7 @@ class WhatsAppAPIServer {
       const defaultCompany = await Company.findOrCreate({
         where: { apiKey: 'test-api-key-vargas-centro' },
         defaults: {
-          name: 'U.E VARGAS II',
+          name: process.env.APP_NAME || 'Institución Educativa',
           apiKey: 'test-api-key-vargas-centro',
           rateLimitPerMinute: 60,
           isActive: true

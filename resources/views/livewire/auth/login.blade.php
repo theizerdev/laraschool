@@ -22,7 +22,7 @@
               <i class="icon-base ri ri-building-4-line fs-4 text-white"></i>
             </div>
             <div>
-              <div class="text-white fw-bold fs-6 lh-1">INSTITUTO VARGAS II</div>
+              <div class="text-white fw-bold fs-6 lh-1">{{ config('app.name') }}</div>
               <div class="text-white-50 small">Sede El Paraíso, Venezuela</div>
             </div>
             <div class="ms-auto d-flex align-items-center gap-2 auth-status-chip">
@@ -112,7 +112,7 @@
                   </svg>
                 </span>
               </span>
-              <span class="app-brand-text demo text-heading fw-bold">Instituto Vargas II</span>
+              <span class="app-brand-text demo text-heading fw-bold">{{ config('app.name') }}</span>
             </a>
           </div>
 
@@ -153,7 +153,7 @@
                 id="email"
                 name="email"
                 wire:model="email"
-                placeholder="usuario@institutovargas.edu"
+                placeholder="usuario@institucion.edu"
                 autocomplete="username"
                 autofocus />
               <label for="email">Nombre de usuario o correo</label>
@@ -231,7 +231,7 @@
 
           {{-- Footer --}}
           <p class="text-center text-muted mt-5 mb-0" style="font-size:0.75rem;">
-            &copy; {{ date('Y') }} U.E. Instituto Vargas II &middot; El Para&iacute;so
+            &copy; {{ date('Y') }} {{ config('app.name') }} &middot; El Para&iacute;so
           </p>
 
         </div>

@@ -1,8 +1,8 @@
-# Arquitectura del Sistema Vargas
+# Arquitectura del Sistema de Gestión Educativa
 
 ## Introducción
 
-El sistema Vargas es una plataforma de gestión educativa construida con Laravel que implementa patrones de diseño orientados a servicios y repositorios para lograr una arquitectura limpia y mantenible.
+El sistema es una plataforma de gestión educativa construida con Laravel que implementa patrones de diseño orientados a servicios y repositorios para lograr una arquitectura limpia y mantenible. El nombre institucional mostrado por la aplicación se configura mediante `APP_NAME` en `.env`.
 
 ## Capas de la Aplicación
 

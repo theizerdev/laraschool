@@ -191,7 +191,7 @@
     <div class="watermark">OFICIAL</div>
 
     <div class="header">
-        <h1>{{ $report->empresa->razon_social ?? 'Institución Educativa' }}</h1>
+        <h1>{{ config('app.name') }}</h1>
         <p>{{ $report->sucursal->direccion ?? '' }}</p>
         @if($report->empresa->telefono ?? false)
             <p>Teléfono: {{ $report->empresa->telefono }}</p>

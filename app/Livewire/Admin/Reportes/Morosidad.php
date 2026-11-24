@@ -323,7 +323,7 @@ class Morosidad extends Component
                     $resultPDF = $whatsappService->sendDocument(
                         $telefonoFormateado,
                         $pdfPath,
-                        'Detalle de Deuda - U.E VARGAS II'
+                        'Detalle de Deuda - ' . config('app.name')
                     );
 
                     if ($resultPDF && ($resultPDF['success'] ?? false)) {
@@ -356,14 +356,15 @@ class Morosidad extends Component
     {
         $nombreEstudiante = $estudiante->nombres . ' ' . $estudiante->apellidos;
         $saldoFormateado = '$' . number_format($saldoPendiente, 2, ',', '.');
+        $institutionName = config('app.name');
 
         if ($esMayorDeEdad) {
-            $mensaje = " *Recordatorio de Pago - INSTITUTO VARGAS II*\n\n";
+            $mensaje = " *Recordatorio de Pago - {$institutionName}*\n\n";
             $mensaje .= "Estimado/a {$nombreEstudiante},\n\n";
             $mensaje .= "Le recordamos que tiene un saldo pendiente de *{$saldoFormateado}* en su matrícula.\n\n";
         } else {
             $representante = $estudiante->representante_nombres . ' ' . $estudiante->representante_apellidos;
-            $mensaje = "🔔 *Recordatorio de Pago - INSTITUTO VARGAS II*\n\n";
+            $mensaje = "🔔 *Recordatorio de Pago - {$institutionName}*\n\n";
             $mensaje .= "Estimado/a {$representante},\n\n";
             $mensaje .= "Le recordamos que el estudiante *{$nombreEstudiante}* tiene un saldo pendiente de *{$saldoFormateado}* en su matrícula.\n\n";
         }
@@ -387,7 +388,7 @@ class Morosidad extends Component
 
         $mensaje .= "\n💳 Para realizar su pago, puede acercarse a nuestras oficinas o contactarnos.\n\n";
         $mensaje .= "Gracias por su atención.\n\n";
-        $mensaje .= "*INSTITUTO VARGAS II*";
+        $mensaje .= "*{$institutionName}*";
 
         return $mensaje;
     }
@@ -399,14 +400,15 @@ class Morosidad extends Component
     {
         $nombreEstudiante = $estudiante->nombres . ' ' . $estudiante->apellidos;
         $saldoFormateado = '$' . number_format($saldoPendiente, 2, ',', '.');
+        $institutionName = config('app.name');
 
         if ($esMayorDeEdad) {
-            $mensaje = "🔔 *Recordatorio de Pago - INSTITUTO VARGAS II*\n\n";
+            $mensaje = "🔔 *Recordatorio de Pago - {$institutionName}*\n\n";
             $mensaje .= "Estimado/a {$nombreEstudiante},\n\n";
             $mensaje .= "Tiene un saldo pendiente de *{$saldoFormateado}*\n\n";
         } else {
             $representante = $estudiante->representante_nombres . ' ' . $estudiante->representante_apellidos;
-            $mensaje = " *Recordatorio de Pago - INSTITUTO VARGAS II*\n\n";
+            $mensaje = " *Recordatorio de Pago - {$institutionName}*\n\n";
             $mensaje .= "Estimado/a {$representante},\n\n";
             $mensaje .= "El estudiante *{$nombreEstudiante}* tiene saldo pendiente de *{$saldoFormateado}*\n\n";
         }
@@ -417,7 +419,7 @@ class Morosidad extends Component
         $mensaje .= "✅ Montos abonados\n";
         $mensaje .= "✅ Saldo restante por pagar\n\n";
         $mensaje .= "💳 Regularice su situación financiera a la brevedad.\n\n";
-        $mensaje .= "*INSTITUTO VARGAS II*";
+        $mensaje .= "*{$institutionName}*";
 
         return $mensaje;
     }

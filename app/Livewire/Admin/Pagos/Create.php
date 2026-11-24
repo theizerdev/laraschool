@@ -482,13 +482,14 @@ class Create extends Component
     {
         $nombreEstudiante = $estudiante->nombres . ' ' . $estudiante->apellidos;
         $totalFormateado = '$' . number_format($pago->total, 2, ',', '.');
+        $institutionName = config('app.name');
 
         if ($esMayorDeEdad) {
-            $mensaje = "💳 *Pago Recibido - INSTITUTO VARGAS II*\n\n";
+            $mensaje = "💳 *Pago Recibido - {$institutionName}*\n\n";
             $mensaje .= "Estimado/a {$nombreEstudiante},\n\n";
         } else {
             $representante = $estudiante->representante_nombres . ' ' . $estudiante->representante_apellidos;
-            $mensaje = "💳 *Pago Recibido - INSTITUTO VARGAS II*\n\n";
+            $mensaje = "💳 *Pago Recibido - {$institutionName}*\n\n";
             $mensaje .= "Estimado/a {$representante},\n\n";
             $mensaje .= "Hemos recibido el pago del estudiante *{$nombreEstudiante}*.\n\n";
         }
@@ -509,7 +510,7 @@ class Create extends Component
 
         $mensaje .= "\n💰 *Total Pagado: {$totalFormateado}*\n\n";
         $mensaje .= "Gracias por su pago puntual.\n\n";
-        $mensaje .= "*INSTITUTO VARGAS II*";
+        $mensaje .= "*{$institutionName}*";
 
         return $mensaje;
     }

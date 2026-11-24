@@ -919,7 +919,7 @@ class DatabaseExport extends Component
         // Encabezado
         fwrite($handle, "-- ============================================================\n");
         fwrite($handle, "-- RESPALDO DE BASE DE DATOS\n");
-        fwrite($handle, "-- Sistema: U.E. José María Vargas / SGA\n");
+        fwrite($handle, "-- Sistema: " . config('app.name') . " / SGA\n");
         fwrite($handle, "-- Fecha: " . now()->format('Y-m-d H:i:s') . "\n");
         fwrite($handle, "-- Base de Datos: " . DB::getDatabaseName() . "\n");
         fwrite($handle, "-- Usuario Generador: " . (auth()->check() ? auth()->user()->name : 'Sistema') . "\n");

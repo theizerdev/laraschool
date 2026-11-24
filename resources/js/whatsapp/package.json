@@ -1,7 +1,7 @@
 {
   "name": "whatsapp-api-v2",
   "version": "2.0.0",
-  "description": "API completa de WhatsApp para Instituto Vargas",
+  "description": "API de WhatsApp multiempresa para LaraSchool",
   "main": "src/server.js",
   "scripts": {
     "start": "node start.js",
@@ -48,8 +48,8 @@
     "api",
     "baileys",
     "nodejs",
-    "instituto-vargas"
+    "institucion-educativa"
   ],
-  "author": "Instituto Vargas",
+  "author": "LaraSchool",
   "license": "MIT"
 }

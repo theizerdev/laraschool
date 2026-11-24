@@ -1,4 +1,4 @@
-# Sistema de Gestión Educativa Vargas
+# Sistema de Gestión Educativa
 
 <p align="center">
   Sistema integral de gestión educativa desarrollado con Laravel
@@ -16,7 +16,7 @@
 
 ## Descripción
 
-El Sistema de Gestión Educativa Vargas es una plataforma integral diseñada para administrar todos los aspectos de una institución educativa. Desarrollado con Laravel, ofrece una solución robusta y escalable que incluye gestión de estudiantes, matrículas, pagos, control de acceso, comunicaciones y más.
+El Sistema de Gestión Educativa es una plataforma integral diseñada para administrar todos los aspectos de una institución educativa. Desarrollado con Laravel, ofrece una solución robusta y escalable que incluye gestión de estudiantes, matrículas, pagos, control de acceso, comunicaciones y más. El nombre institucional que muestra la aplicación se configura mediante `APP_NAME` en el archivo `.env`.
 
 ## Características Principales
 
@@ -308,6 +308,6 @@ Para soporte técnico, consulte la documentación oficial de Laravel o contacte 
 
 ## Licencia
 
-Este proyecto es propiedad de Vargas Centro Educativo. Todos los derechos reservados.
+El nombre institucional de esta instalación se configura mediante `APP_NAME` en el archivo `.env`.
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

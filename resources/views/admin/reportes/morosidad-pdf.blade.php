@@ -20,7 +20,7 @@
 <body>
     <div class="header">
         <h2>REPORTE DE MOROSIDAD</h2>
-        <p>INSTITUTO VARGAS II</p>
+        <p>{{ config('app.name') }}</p>
     </div>
 
     <div class="info">

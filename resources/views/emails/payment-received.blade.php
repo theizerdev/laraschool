@@ -17,7 +17,7 @@
     <div class="container">
         <div class="header">
             <h2>✅ Pago Recibido</h2>
-            <p>INSTITUTO VARGAS II</p>
+            <p>{{ config('app.name') }}</p>
         </div>
         
         <div class="content">
@@ -47,7 +47,7 @@
         </div>
         
         <div class="footer">
-            <p>INSTITUTO VARGAS II<br>
+            <p>{{ config('app.name') }}<br>
             Este es un mensaje automático, por favor no responder a este correo.</p>
         </div>
     </div>

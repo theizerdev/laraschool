@@ -25,7 +25,7 @@
     <div class="container">
         <div class="header">
             {{-- Aquí se podría agregar un logo si existe en el sistema --}}
-            <h1>U.E.P. Colegio Vargas</h1>
+            <h1>{{ config('app.name') }}</h1>
             <h2>Historial Académico</h2>
             <p>Generado el: {{ now()->format('d/m/Y H:i') }}</p>
         </div>
@@ -95,7 +95,7 @@
         </div>
 
         <div class="page-footer">
-            <p>U.E.P. Colegio Vargas - Sistema de Gestión Académica</p>
+            <p>{{ config('app.name') }} - Sistema de Gestión Académica</p>
         </div>
     </div>
 </body>

@@ -122,7 +122,7 @@ class Show extends Component
         $estudiante = $matricula->estudiante;
         
         $mensaje = "🎓 *CONSTANCIA DE SOLVENCIA ACADÉMICA*\n\n";
-        $mensaje .= "U.E. JOSÉ MARÍA VARGAS\n";
+        $mensaje .= config('app.name') . "\n";
         $mensaje .= "RIF: J-12345678-9\n\n";
         $mensaje .= "📄 *Datos del Estudiante:*\n";
         $mensaje .= "• Nombre: {$estudiante->nombres} {$estudiante->apellidos}\n";
@@ -145,7 +145,7 @@ class Show extends Component
         $mensaje .= "🔖 Código de Verificación: " . strtoupper(uniqid('SOLV-')) . "\n\n";
         
         $mensaje .= "_Esta constancia se emite a solicitud del interesado para los fines que estime convenientes._\n\n";
-        $mensaje .= "*U.E. JOSÉ MARÍA VARGAS*";
+        $mensaje .= "*" . config('app.name') . "*";
         
        return $mensaje;
     }

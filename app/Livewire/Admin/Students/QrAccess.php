@@ -542,7 +542,7 @@ class QrAccess extends Component
         $message .= "**Código:** {$student->codigo}\n";
         $message .= "**Fecha:** {$accessDate}\n";
         $message .= "**Hora:** {$accessTime}\n";
-        $message .= "\n🏫 INSTITUTO VARGAS II\n";
+        $message .= "\n🏫 " . config('app.name') . "\n";
         $message .= "💡 Este es un mensaje automático";
 
         return $message;

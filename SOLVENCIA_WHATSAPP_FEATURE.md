@@ -53,7 +53,7 @@ if (!$matricula->solvente) {
 ```
 🎓 *CONSTANCIA DE SOLVENCIA ACADÉMICA*
 
-U.E. JOSÉ MARÍA VARGAS
+{{ config('app.name') }}
 RIF: J-12345678-9
 
 📄 *Datos del Estudiante:*
@@ -80,7 +80,7 @@ esta institución educativa en concepto de pagos académicos.
 _Esta constancia se emite a solicitud del interesado 
 para los fines que estime convenientes._
 
-*U.E. JOSÉ MARÍA VARGAS*
+*{{ config('app.name') }}*
 ```
 
 ---
@@ -479,7 +479,7 @@ Schema::create('constancias_solvencia', function (Blueprint $table) {
 ### 2. **Códigos QR de Verificación**
 - Generar QR con código de verificación
 - Permitir validación online de la constancia
-- URL: `uevargas.edu.ve/verificar/SOLV-XXXXX`
+- URL: `{APP_URL}/verificar/SOLV-XXXXX`
 
 ### 3. **Historial de Constancias**
 - Listado de todas las constancias enviadas
@@ -520,7 +520,7 @@ Para asistencia técnica o reportar problemas:
 1. **Verificar logs:** `storage/logs/laravel.log`
 2. **Revisar configuración:** `config/whatsapp.php`
 3. **Testear API:** `curl -X POST http://localhost:3001/api/send/message`
-4. **Contactar:** Equipo de desarrollo U.E. José María Vargas
+4. **Contactar:** Equipo de desarrollo
 
 ---
 

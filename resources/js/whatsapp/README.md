@@ -1,6 +1,6 @@
-# WhatsApp API v2 - Instituto Vargas
+# WhatsApp API v2
 
-API completa de WhatsApp usando Baileys para el U.E VARGAS II con soporte multi-empresa dinámico.
+API completa de WhatsApp usando Baileys para instituciones educativas con soporte multiempresa dinámico.
 
 ## ✨ Características Principales
 
@@ -26,6 +26,8 @@ Copia `.env.example` a `.env` y configura:
 ```bash
 cp .env.example .env
 ```
+
+Define `APP_NAME` con el nombre de la institución para que la empresa predeterminada use el mismo nombre que la aplicación Laravel.
 
 ### 3. Base de Datos
 Ejecuta las migraciones:

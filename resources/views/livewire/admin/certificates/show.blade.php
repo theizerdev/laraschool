@@ -22,7 +22,7 @@
                     <!-- Contenido del certificado -->
                     <div class="certificate-preview p-4 border rounded bg-light">
                         <div class="text-center mb-4">
-                            <h4 class="mb-1">{{ $certificate->empresa->razon_social ?? 'Institución Educativa' }}</h4>
+                            <h4 class="mb-1">{{ config('app.name') }}</h4>
                             <p class="text-muted mb-0">{{ $certificate->sucursal->direccion ?? '' }}</p>
                         </div>
 

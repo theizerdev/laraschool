@@ -187,7 +187,7 @@ class SendAccessWhatsAppNotificationJob implements ShouldQueue
             $message .= "\n⏱️ **Tiempo en el instituto:** {$timeInSchool}\n";
         }
 
-        $message .= "\n🏫 INSTITUTO VARGAS II\n";
+        $message .= "\n🏫 " . config('app.name') . "\n";
         $message .= "💡 Este es un mensaje automático";
 
         return $message;

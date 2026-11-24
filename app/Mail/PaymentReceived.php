@@ -22,7 +22,7 @@ class PaymentReceived extends Mailable
 
     public function build()
     {
-        return $this->subject('Confirmación de Pago Recibido - INSTITUTO VARGAS II')
+        return $this->subject('Confirmación de Pago Recibido - ' . config('app.name'))
                     ->view('emails.payment-received');
     }
 }

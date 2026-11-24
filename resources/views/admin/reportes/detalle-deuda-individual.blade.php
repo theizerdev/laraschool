@@ -135,7 +135,7 @@
 <body>
     <div class="header">
         <h2>📋 DETALLE DE DEUDA</h2>
-        <p>U.E VARGAS II - Notificación de Pagos Pendientes</p>
+        <p>{{ config('app.name') }} - Notificación de Pagos Pendientes</p>
     </div>
 
     <div class="student-info">
@@ -217,7 +217,7 @@
             <p>📞 O contáctenos para más información sobre métodos de pago disponibles</p>
         </div>
         <p style="margin-top: 15px;"><em>Generado el {{ now()->format('d/m/Y H:i:s') }}</em></p>
-        <p><strong>U.E VARGAS II</strong></p>
+        <p><strong>{{ config('app.name') }}</strong></p>
     </div>
 </body>
 </html>

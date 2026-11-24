@@ -159,7 +159,7 @@
     @endif
 
     <div class="header">
-        <h1>{{ $certificate->empresa->razon_social ?? 'Institución Educativa' }}</h1>
+        <h1>{{ config('app.name') }}</h1>
         <p>{{ $certificate->sucursal->direccion ?? '' }}</p>
         @if($certificate->empresa->telefono ?? false)
             <p>Teléfono: {{ $certificate->empresa->telefono }}</p>
